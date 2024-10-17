@@ -17,7 +17,9 @@ public partial class MainWindowViewModel : ObservableObject
     };
 
     [ObservableProperty]
-    public CertificateInfo certificateInfo;
+    private CertificateInfo certificateInfo;
+
+    private string configPath = string.Empty;
 
     public MainWindowViewModel()
     {
@@ -33,7 +35,10 @@ public partial class MainWindowViewModel : ObservableObject
             Filter = "Json Files | *.json",
         };
         if (dialog.ShowDialog() is true)
+        {
+            configPath = dialog.FileName;
             CertificateInfo = JsonSerializer.Deserialize<CertificateInfo>(await File.ReadAllBytesAsync(dialog.FileName))!;
+        }
     }
 
     [RelayCommand]
@@ -151,6 +156,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     private string GetFileName(string ext)
     {
+        if (string.IsNullOrEmpty(CertificateInfo.OutputDirectory))
+            return Path.Combine(Path.GetDirectoryName(configPath) ?? string.Empty, $"{CertificateInfo.CertificateName}.{ext}");
         return Path.Combine(CertificateInfo.OutputDirectory, $"{CertificateInfo.CertificateName}.{ext}");
     }
 }
