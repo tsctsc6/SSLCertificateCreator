@@ -6,6 +6,7 @@ namespace SSLCertificateCreator;
 
 public class CertificateInfo
 {
+    public string OpenSSLPath { get; set; } = string.Empty;
     public string CertificateName { get; set; } = string.Empty;
 
     public string OutputDirectory { get; set; } = string.Empty;

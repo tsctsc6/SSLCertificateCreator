@@ -58,13 +58,17 @@ public partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private async Task CreateAsync()
     {
+        string openSSLPath;
+        if (string.IsNullOrEmpty(CertificateInfo.OpenSSLPath)) openSSLPath = "openssl";
+        else openSSLPath = CertificateInfo.OpenSSLPath;
+
         if (CertificateInfo.CreatePrivateKey)
         {
             Process process1 = new()
             {
                 StartInfo = new()
                 {
-                    FileName = @"D:\ProgramFiles\OpenSSL-Win64\bin\openssl.exe",
+                    FileName = openSSLPath,
                     Arguments = $"genrsa -out {GetFileName("key")} {CertificateInfo.NumBits}",
                     RedirectStandardError = true,
                     RedirectStandardOutput = true,
@@ -98,7 +102,7 @@ public partial class MainWindowViewModel : ObservableObject
         {
             StartInfo = new()
             {
-                FileName = @"D:\ProgramFiles\OpenSSL-Win64\bin\openssl.exe",
+                FileName = openSSLPath,
                 Arguments = $"req -new -key {GetFileName("key")} -out {GetFileName("csr")} -config {Path.Combine(CertificateInfo.OutputDirectory, "openssl.cnf")}",
                 RedirectStandardError = true,
                 RedirectStandardOutput = true,
@@ -123,7 +127,7 @@ public partial class MainWindowViewModel : ObservableObject
         {
             StartInfo = new()
             {
-                FileName = @"D:\ProgramFiles\OpenSSL-Win64\bin\openssl.exe",
+                FileName = openSSLPath,
                 Arguments = $"x509 -req -days {CertificateInfo.ExpirationDay} -in {GetFileName("csr")} -signkey {GetFileName("key")} -out {GetFileName("crt")} -extfile {Path.Combine(CertificateInfo.OutputDirectory, "openssl.cnf")} -extensions v3_req",
                 RedirectStandardError = true,
                 RedirectStandardOutput = true,
@@ -141,7 +145,7 @@ public partial class MainWindowViewModel : ObservableObject
             {
                 StartInfo = new()
                 {
-                    FileName = @"D:\ProgramFiles\OpenSSL-Win64\bin\openssl.exe",
+                    FileName = openSSLPath,
                     Arguments = $"pkcs12 -export -out {GetFileName("pfx")} -inkey {GetFileName("key")} -in {GetFileName("crt")}",
                     RedirectStandardError = false,
                     RedirectStandardOutput = false,
